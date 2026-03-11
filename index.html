@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pegon & Harakat Copier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Sans+Arabic:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .arabic-font {
+            font-family: 'Amiri', 'Noto Sans Arabic', serif;
+            font-size: 2.5rem;
+        }
+        .char-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .char-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border-color: #3b82f6;
+        }
+        .char-card:active {
+            transform: translateY(0);
+        }
+        #notification {
+            display: none;
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">Pegon & Harakat Copier</h1>
+            <p class="text-slate-600">Klik karakter untuk menyalin. Kompatibel dengan Google Docs, Sheets, dan aplikasi pengolah kata lainnya.</p>
+        </header>
+
+        <!-- Toast Notifikasi -->
+        <div id="notification" class="bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg flex items-center space-x-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <span>Tersalin: <span id="copied-char" class="font-bold"></span></span>
+        </div>
+
+        <!-- Bagian: Harakat Dasar -->
+        <section class="mb-10">
+            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Harakat Dasar</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4" id="harakat-grid">
+            </div>
+        </section>
+
+        <!-- Bagian: Harakat Panjang & Tajwid -->
+        <section class="mb-10">
+            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Harakat Panjang & Tajwid</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4" id="long-harakat-grid">
+            </div>
+        </section>
+
+        <!-- Bagian: Harakat Pegon -->
+        <section class="mb-10">
+            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Harakat Khusus Pegon (e/eu)</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4" id="pegon-harakat-grid">
+            </div>
+        </section>
+
+        <!-- Bagian: Huruf Pegon Utama -->
+        <section class="mb-10">
+            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Huruf Pegon / Nusantara</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4" id="pegon-grid">
+            </div>
+        </section>
+
+        <!-- Bagian: Simbol & Hamzah -->
+        <section class="mb-10">
+            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Simbol & Hamzah</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4" id="extra-grid">
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center text-slate-400 text-sm pb-10">
+            Gunakan font pendukung Unicode Arabic seperti Noto Sans Arabic atau Amiri untuk tampilan terbaik.
+        </footer>
+    </div>
+
+    <!-- Area tersembunyi untuk proses copy -->
+    <textarea id="copy-area" class="fixed -top-full left-0 opacity-0"></textarea>
+
+    <script>
+        // Daftar Harakat Dasar
+        const harakatData = [
+            { char: '\u064E', name: 'Fathah' },
+            { char: '\u064F', name: 'Dammah' },
+            { char: '\u0650', name: 'Kasrah' },
+            { char: '\u064B', name: 'Fathatain' },
+            { char: '\u064C', name: 'Dammatain' },
+            { char: '\u064D', name: 'Kasratain' },
+            { char: '\u0651', name: 'Shaddah' },
+            { char: '\u0652', name: 'Sukun' }
+        ];
+
+        // Daftar Harakat Panjang (Permintaan User)
+        const longHarakatData = [
+            { char: '\u0670', name: 'Fathah Berdiri' },
+            { char: '\u0656', name: 'Kasrah Berdiri' },
+            { char: '\u0657', name: 'Dammah Terbalik' },
+            { char: '\u0653', name: 'Maddah' },
+            { char: '\u06DF', name: 'Sukun Bulat' },
+            { char: '\u06E0', name: 'Sukun Kotak' },
+            { char: '\u06E4', name: 'Maddah Kecil' },
+            { char: '\u06E5', name: 'Waw Kecil' }
+        ];
+
+        // Harakat Pegon
+        const pegonHarakatData = [
+            { char: '\u08E4', name: 'Pepet (e)' },
+            { char: '\u065B', name: 'Eu (Sunda)' }
+        ];
+
+        // Huruf Pegon (Kaf titik 3 bawah diperbaiki)
+        const pegonData = [
+            { char: '\u08B4', name: 'Ga (Kaf t-3 bawah)' },
+            { char: '\u06A0', name: 'Nga (Ain t-3)' },
+            { char: '\u06A4', name: 'Pa (Fa t-3)' },
+            { char: '\u06D1', name: 'Nya (Ya t-3)' },
+            { char: '\u0686', name: 'Ca (Jim t-3)' },
+            { char: '\u06BC', name: 'Ga (Jim t-3 / ؼ)' },
+            { char: '\u06AC', name: 'Ga (Kaf t-1 atas)' },
+            { char: '\u06AD', name: 'Ga (Kaf t-3 atas)' },
+            { char: '\u06AF', name: 'Ga (Gaf)' },
+            { char: '\u06A1', name: 'Ghayn t-3' }
+        ];
+
+        // Simbol dan Hamzah
+        const extraData = [
+            { char: '\u0654', name: 'Hamzah Atas' },
+            { char: '\u0655', name: 'Hamzah Bawah' },
+            { char: '\u060C', name: 'Koma Arab' },
+            { char: '\u061B', name: 'Titik Koma Arab' },
+            { char: '\u061F', name: 'Tanya Arab' },
+            { char: '\u06D4', name: 'Titik Arab' },
+            { char: '\u0622', name: 'Alif Maddah' },
+            { char: '\u0671', name: 'Alif Wasl' }
+        ];
+
+        function createButtons(data, containerId, isHarakat = false) {
+            const container = document.getElementById(containerId);
+            data.forEach(item => {
+                const button = document.createElement('div');
+                button.className = 'char-card bg-white border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center text-center space-y-2';
+                
+                // Representasi harakat menggunakan lingkaran bantu
+                const displayChar = isHarakat ? '\u25CC' + item.char : item.char;
+                
+                button.innerHTML = `
+                    <span class="arabic-font leading-none text-slate-800">${displayChar}</span>
+                    <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-tighter leading-tight">${item.name}</span>
+                `;
+                
+                button.onclick = () => copyToClipboard(item.char, item.name);
+                container.appendChild(button);
+            });
+        }
+
+        function copyToClipboard(char, name) {
+            const copyArea = document.getElementById('copy-area');
+            copyArea.value = char;
+            copyArea.select();
+            copyArea.setSelectionRange(0, 99999);
+
+            try {
+                // Menggunakan document.execCommand('copy') untuk kompatibilitas iframe
+                document.execCommand('copy');
+                showNotification(char, name);
+            } catch (err) {
+                console.error('Gagal menyalin:', err);
+            }
+        }
+
+        let notificationTimeout;
+        function showNotification(char, name) {
+            const notification = document.getElementById('notification');
+            const copiedCharDisplay = document.getElementById('copied-char');
+            
+            copiedCharDisplay.innerText = `${char} (${name})`;
+            notification.style.display = 'flex';
+            
+            clearTimeout(notificationTimeout);
+            notificationTimeout = setTimeout(() => {
+                notification.style.display = 'none';
+            }, 2000);
+        }
+
+        window.onload = () => {
+            createButtons(harakatData, 'harakat-grid', true);
+            createButtons(longHarakatData, 'long-harakat-grid', true);
+            createButtons(pegonHarakatData, 'pegon-harakat-grid', true);
+            createButtons(pegonData, 'pegon-grid');
+            createButtons(extraData, 'extra-grid');
+        };
+    </script>
+</body>
+</html>
