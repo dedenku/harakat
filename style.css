@@ -1,0 +1,97 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc;
+}
+
+.arabic-font {
+    font-family: 'Amiri', 'Noto Sans Arabic', serif;
+    font-size: 2.5rem;
+}
+
+.arabic-text-input {
+    font-family: 'Amiri', 'Noto Sans Arabic', serif;
+    direction: rtl;
+    text-align: right;
+    font-size: 1.5rem;
+    line-height: 2.3rem;
+}
+
+.char-card {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.char-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+    border-color: #3b82f6;
+}
+
+.char-card:active {
+    transform: translateY(0);
+}
+
+/* Chip / Pill Filter tanpa kotak checkbox */
+.filter-chip {
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+    user-select: none;
+}
+
+.filter-chip input[type="checkbox"] {
+    display: none;
+}
+
+/* State Inactive */
+.filter-chip {
+    background-color: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    color: #64748b;
+}
+
+.filter-chip:hover {
+    border-color: #93c5fd;
+    background-color: #f8fafc;
+    color: #1e293b;
+}
+
+/* State Active saat terpilih */
+.filter-chip:has(input[type="checkbox"]:checked) {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 1px #3b82f6;
+}
+
+.filter-chip:has(input[type="checkbox"]:checked) .chip-char {
+    color: #1d4ed8;
+    font-weight: 700;
+}
+
+/* Tab Navigation */
+.tab-btn {
+    transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+    background-color: #ffffff;
+    color: #1e40af;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+.tab-btn:not(.active) {
+    color: #64748b;
+}
+
+.tab-btn:not(.active):hover {
+    color: #1e293b;
+}
+
+#notification {
+    display: none;
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+}

@@ -3,210 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pegon & Harakat Copier</title>
+    <title>Pegon & Harakat Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Sans+Arabic:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        .arabic-font {
-            font-family: 'Amiri', 'Noto Sans Arabic', serif;
-            font-size: 2.5rem;
-        }
-        .char-card {
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-        .char-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-            border-color: #3b82f6;
-        }
-        .char-card:active {
-            transform: translateY(0);
-        }
-        #notification {
-            display: none;
-            position: fixed;
-            bottom: 2rem;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 50;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="p-4 md:p-8">
-    <div class="max-w-5xl mx-auto">
-        <header class="mb-8 text-center">
-            <h1 class="text-3xl font-bold text-slate-800 mb-2">Pegon & Harakat Copier</h1>
-            <p class="text-slate-600">Klik karakter untuk menyalin. Kompatibel dengan Google Docs, Sheets, dan aplikasi pengolah kata lainnya.</p>
+<body class="p-4 md:p-8 text-slate-800">
+    <div class="max-w-5xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="text-center space-y-1">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Pegon & Harakat Studio</h1>
+            <p class="text-slate-500 max-w-xl mx-auto text-sm">
+                Alat bantu praktis pengolah teks Arab & Pegon: Hapus harakat atau salin karakter khusus.
+            </p>
         </header>
 
-        <!-- Toast Notifikasi -->
-        <div id="notification" class="bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
-            <span>Tersalin: <span id="copied-char" class="font-bold"></span></span>
+        <!-- Segmented Tab Navigation -->
+        <div class="flex justify-center">
+            <div class="inline-flex p-1 bg-slate-200/80 rounded-xl max-w-md w-full border border-slate-200">
+                <button type="button" id="tab-remover-btn" class="tab-btn active flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    Penghapus Harakat
+                </button>
+                <button type="button" id="tab-copier-btn" class="tab-btn flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Papan Karakter
+                </button>
+            </div>
         </div>
 
-        <!-- Bagian: Harakat Dasar -->
-        <section class="mb-10">
-            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Harakat Dasar</h2>
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4" id="harakat-grid">
-            </div>
-        </section>
+        <!-- Toast Notifikasi -->
+        <div id="notification" class="bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center space-x-3 text-sm font-medium border border-slate-700 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <span id="notification-message">Tersalin ke clipboard</span>
+        </div>
 
-        <!-- Bagian: Harakat Panjang & Tajwid -->
-        <section class="mb-10">
-            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Harakat Panjang & Tajwid</h2>
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4" id="long-harakat-grid">
-            </div>
-        </section>
+        <!-- ============================================== -->
+        <!-- TAB 1: PENGHAPUS HARAKAT SELEKTIF -->
+        <!-- ============================================== -->
+        <div id="tab-pane-remover" class="space-y-6">
+            <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-7 shadow-xs">
+                <!-- Header Tools & Presets -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Filter Penghapus Harakat</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik tombol chip untuk mengaktifkan/menonaktifkan harakat yang ingin dihapus.</p>
+                    </div>
+                    
+                    <!-- Preset Cepat -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btn-preset-all-harakat" class="text-xs px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium transition">Semua Harakat</button>
+                        <button type="button" id="btn-preset-basic-harakat" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">Hanya Dasar</button>
+                        <button type="button" id="btn-select-all" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">Pilih Semua</button>
+                        <button type="button" id="btn-deselect-all" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium transition">Batal Pilih</button>
+                    </div>
+                </div>
 
-        <!-- Bagian: Harakat Pegon -->
-        <section class="mb-10">
-            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Harakat Khusus Pegon (e/eu)</h2>
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4" id="pegon-harakat-grid">
-            </div>
-        </section>
+                <!-- Filter Chips Grouped -->
+                <div class="space-y-3.5 mb-6 bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Harakat Terpilih:</span>
+                        <span id="selected-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">0 dipilih</span>
+                    </div>
 
-        <!-- Bagian: Huruf Pegon Utama -->
-        <section class="mb-10">
-            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Huruf Pegon / Nusantara</h2>
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4" id="pegon-grid">
-            </div>
-        </section>
+                    <!-- Harakat Dasar -->
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Harakat Dasar:</div>
+                        <div id="filter-basic-container" class="flex flex-wrap gap-1.5"></div>
+                    </div>
 
-        <!-- Bagian: Simbol & Hamzah -->
-        <section class="mb-10">
-            <h2 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-2">Simbol & Hamzah</h2>
-            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4" id="extra-grid">
-            </div>
-        </section>
+                    <!-- Harakat Panjang & Tajwid -->
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Harakat Panjang & Tajwid:</div>
+                        <div id="filter-long-container" class="flex flex-wrap gap-1.5"></div>
+                    </div>
 
-        <footer class="mt-12 text-center text-slate-400 text-sm pb-10">
-            Gunakan font pendukung Unicode Arabic seperti Noto Sans Arabic atau Amiri untuk tampilan terbaik.
+                    <!-- Harakat Pegon -->
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Harakat Pegon:</div>
+                        <div id="filter-pegon-container" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Simbol & Hamzah -->
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Simbol & Hamzah:</div>
+                        <div id="filter-extra-container" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Input & Output Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Kolom Input -->
+                    <div class="flex flex-col space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="input-text" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Teks Asli (Input):</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-paste-input" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Tempel</button>
+                                <span class="text-slate-300">|</span>
+                                <button type="button" id="btn-sample-input" class="text-xs text-slate-500 hover:text-slate-700 font-medium">Contoh</button>
+                                <span class="text-slate-300">|</span>
+                                <button type="button" id="btn-clear-input" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Bersihkan</button>
+                            </div>
+                        </div>
+                        <textarea 
+                            id="input-text" 
+                            class="arabic-text-input w-full h-48 p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white resize-y" 
+                            placeholder="Ketik atau tempel teks Arab/Pegon di sini..."></textarea>
+                        <div class="text-xs text-slate-400 text-right">
+                            Jumlah Karakter: <span id="input-char-count" class="font-medium text-slate-600">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Output -->
+                    <div class="flex flex-col space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="output-text" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Hasil Pembersihan:</label>
+                            <span id="removed-stats" class="text-xs text-emerald-600 font-medium">0 harakat dihapus</span>
+                        </div>
+                        <textarea 
+                            id="output-text" 
+                            readonly 
+                            class="arabic-text-input w-full h-48 p-4 border border-slate-300 rounded-xl bg-slate-50 text-slate-900 outline-none transition resize-y" 
+                            placeholder="Hasil teks tanpa harakat akan muncul di sini secara otomatis..."></textarea>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs text-slate-400">
+                                Karakter Hasil: <span id="output-char-count" class="font-medium text-slate-600">0</span>
+                            </span>
+                            <button type="button" id="btn-copy-output" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-sm hover:shadow transition flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                                Salin Hasil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: PAPAN KARAKTER / KEYBOARD COPIER -->
+        <!-- ============================================== -->
+        <div id="tab-pane-copier" class="space-y-6 hidden">
+            <section class="bg-white border border-slate-200 rounded-2xl p-5 md:p-7 shadow-xs space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">Papan Karakter Pegon & Harakat</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Klik salah satu kartu karakter untuk langsung menyalin ke clipboard.</p>
+                </div>
+
+                <!-- Bagian: Harakat Dasar -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>
+                        Harakat Dasar
+                    </h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3" id="harakat-grid"></div>
+                </div>
+
+                <!-- Bagian: Harakat Panjang & Tajwid -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span>
+                        Harakat Panjang & Tajwid
+                    </h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3" id="long-harakat-grid"></div>
+                </div>
+
+                <!-- Bagian: Harakat Pegon -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        Harakat Khusus Pegon (e/eu)
+                    </h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3" id="pegon-harakat-grid"></div>
+                </div>
+
+                <!-- Bagian: Huruf Pegon Utama -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+                        Huruf Pegon / Nusantara
+                    </h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3" id="pegon-grid"></div>
+                </div>
+
+                <!-- Bagian: Simbol & Hamzah -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-2.5 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
+                        Simbol & Hamzah
+                    </h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3" id="extra-grid"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-slate-400 text-xs pb-10 border-t pt-4">
+            Kompatibel dengan font Unicode Arab & Pegon seperti <span class="font-medium text-slate-600">Noto Sans Arabic</span> atau <span class="font-medium text-slate-600">Amiri</span>.
         </footer>
     </div>
 
-    <!-- Area tersembunyi untuk proses copy -->
-    <textarea id="copy-area" class="fixed -top-full left-0 opacity-0"></textarea>
+    <!-- Area tersembunyi untuk fallback proses copy -->
+    <textarea id="copy-area" class="fixed -top-full left-0 opacity-0" aria-hidden="true"></textarea>
 
-    <script>
-        // Daftar Harakat Dasar
-        const harakatData = [
-            { char: '\u064E', name: 'Fathah' },
-            { char: '\u064F', name: 'Dammah' },
-            { char: '\u0650', name: 'Kasrah' },
-            { char: '\u064B', name: 'Fathatain' },
-            { char: '\u064C', name: 'Dammatain' },
-            { char: '\u064D', name: 'Kasratain' },
-            { char: '\u0651', name: 'Shaddah' },
-            { char: '\u0652', name: 'Sukun' }
-        ];
-
-        // Daftar Harakat Panjang (Permintaan User)
-        const longHarakatData = [
-            { char: '\u0670', name: 'Fathah Berdiri' },
-            { char: '\u0656', name: 'Kasrah Berdiri' },
-            { char: '\u0657', name: 'Dammah Terbalik' },
-            { char: '\u0653', name: 'Maddah' },
-            { char: '\u06DF', name: 'Sukun Bulat' },
-            { char: '\u06E0', name: 'Sukun Kotak' },
-            { char: '\u06E4', name: 'Maddah Kecil' },
-            { char: '\u06E5', name: 'Waw Kecil' }
-        ];
-
-        // Harakat Pegon
-        const pegonHarakatData = [
-            { char: '\u08E4', name: 'Pepet (e)' },
-            { char: '\u065B', name: 'Eu (Sunda)' }
-        ];
-
-        // Huruf Pegon (Kaf titik 3 bawah diperbaiki)
-        const pegonData = [
-            { char: '\u08B4', name: 'Ga (Kaf t-3 bawah)' },
-            { char: '\u06A0', name: 'Nga (Ain t-3)' },
-            { char: '\u06A4', name: 'Pa (Fa t-3)' },
-            { char: '\u06D1', name: 'Nya (Ya t-3)' },
-            { char: '\u0686', name: 'Ca (Jim t-3)' },
-            { char: '\u06BC', name: 'Ga (Jim t-3 / ؼ)' },
-            { char: '\u06AC', name: 'Ga (Kaf t-1 atas)' },
-            { char: '\u06AD', name: 'Ga (Kaf t-3 atas)' },
-            { char: '\u06AF', name: 'Ga (Gaf)' },
-            { char: '\u06A1', name: 'Ghayn t-3' }
-        ];
-
-        // Simbol dan Hamzah
-        const extraData = [
-            { char: '\u0654', name: 'Hamzah Atas' },
-            { char: '\u0655', name: 'Hamzah Bawah' },
-            { char: '\u060C', name: 'Koma Arab' },
-            { char: '\u061B', name: 'Titik Koma Arab' },
-            { char: '\u061F', name: 'Tanya Arab' },
-            { char: '\u06D4', name: 'Titik Arab' },
-            { char: '\u0622', name: 'Alif Maddah' },
-            { char: '\u0671', name: 'Alif Wasl' }
-        ];
-
-        function createButtons(data, containerId, isHarakat = false) {
-            const container = document.getElementById(containerId);
-            data.forEach(item => {
-                const button = document.createElement('div');
-                button.className = 'char-card bg-white border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center text-center space-y-2';
-                
-                // Representasi harakat menggunakan lingkaran bantu
-                const displayChar = isHarakat ? '\u25CC' + item.char : item.char;
-                
-                button.innerHTML = `
-                    <span class="arabic-font leading-none text-slate-800">${displayChar}</span>
-                    <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-tighter leading-tight">${item.name}</span>
-                `;
-                
-                button.onclick = () => copyToClipboard(item.char, item.name);
-                container.appendChild(button);
-            });
-        }
-
-        function copyToClipboard(char, name) {
-            const copyArea = document.getElementById('copy-area');
-            copyArea.value = char;
-            copyArea.select();
-            copyArea.setSelectionRange(0, 99999);
-
-            try {
-                // Menggunakan document.execCommand('copy') untuk kompatibilitas iframe
-                document.execCommand('copy');
-                showNotification(char, name);
-            } catch (err) {
-                console.error('Gagal menyalin:', err);
-            }
-        }
-
-        let notificationTimeout;
-        function showNotification(char, name) {
-            const notification = document.getElementById('notification');
-            const copiedCharDisplay = document.getElementById('copied-char');
-            
-            copiedCharDisplay.innerText = `${char} (${name})`;
-            notification.style.display = 'flex';
-            
-            clearTimeout(notificationTimeout);
-            notificationTimeout = setTimeout(() => {
-                notification.style.display = 'none';
-            }, 2000);
-        }
-
-        window.onload = () => {
-            createButtons(harakatData, 'harakat-grid', true);
-            createButtons(longHarakatData, 'long-harakat-grid', true);
-            createButtons(pegonHarakatData, 'pegon-harakat-grid', true);
-            createButtons(pegonData, 'pegon-grid');
-            createButtons(extraData, 'extra-grid');
-        };
-    </script>
+    <!-- Script Logika Aplikasi -->
+    <script src="script.js"></script>
 </body>
 </html>
