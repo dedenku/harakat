@@ -132,9 +132,32 @@ function createButtons(data, containerId, isHarakat = false) {
 // RENDER FILTER CHIPS (TANPA CHECKBOX KOTAK)
 // ==========================================
 
+const STORAGE_SELECTED_CHARS_KEY = 'harakat_selected_chars';
+
+function getSavedSelectedChars() {
+    try {
+        const data = localStorage.getItem(STORAGE_SELECTED_CHARS_KEY);
+        return data ? JSON.parse(data) : null;
+    } catch (e) {
+        console.error('Gagal membaca pilihan harakat dari localStorage:', e);
+        return null;
+    }
+}
+
+function saveSelectedCharsToStorage() {
+    try {
+        const selectedChars = getSelectedRemovalChars();
+        localStorage.setItem(STORAGE_SELECTED_CHARS_KEY, JSON.stringify(selectedChars));
+    } catch (e) {
+        console.error('Gagal menyimpan pilihan harakat ke localStorage:', e);
+    }
+}
+
 function createFilterChips(data, containerId, isHarakat = false, groupClass = 'filter-checkbox') {
     const container = document.getElementById(containerId);
     if (!container) return;
+
+    const savedChars = getSavedSelectedChars();
 
     container.innerHTML = '';
     data.forEach(item => {
@@ -142,7 +165,8 @@ function createFilterChips(data, containerId, isHarakat = false, groupClass = 'f
         label.className = 'filter-chip inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-all';
         
         const displayChar = isHarakat ? '\u25CC' + item.char : item.char;
-        const checkedAttr = item.defaultSelected ? 'checked' : '';
+        const isChecked = savedChars !== null ? savedChars.includes(item.char) : item.defaultSelected;
+        const checkedAttr = isChecked ? 'checked' : '';
 
         label.innerHTML = `
             <input type="checkbox" data-char="${escapeUnicode(item.char)}" class="${groupClass}" ${checkedAttr}>
@@ -152,6 +176,7 @@ function createFilterChips(data, containerId, isHarakat = false, groupClass = 'f
 
         label.querySelector('input').addEventListener('change', () => {
             updateBadgeCount();
+            saveSelectedCharsToStorage();
             processHarakatRemoval();
         });
 
@@ -236,6 +261,7 @@ function setCheckboxesState(selector, checked) {
         cb.checked = checked;
     });
     updateBadgeCount();
+    saveSelectedCharsToStorage();
     processHarakatRemoval();
 }
 
@@ -247,6 +273,7 @@ function applyPresetAllHarakat() {
         cb.checked = false;
     });
     updateBadgeCount();
+    saveSelectedCharsToStorage();
     processHarakatRemoval();
     showNotification('Preset diterapkan: Semua Harakat');
 }
@@ -259,6 +286,7 @@ function applyPresetBasicOnly() {
         cb.checked = false;
     });
     updateBadgeCount();
+    saveSelectedCharsToStorage();
     processHarakatRemoval();
     showNotification('Preset diterapkan: Hanya Dasar');
 }
